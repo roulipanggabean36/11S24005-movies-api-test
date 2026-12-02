@@ -21,4 +21,4 @@ jobs:
         run: postman login --with-api-key ${{ secrets.POSTMAN_API_KEY }}
       - name: Run API tests
         run: |
-          postman collection run "60670404-cf80b24e-7ea8-4ad3-8391-533fad18d7df"
+                    postman collection run "11S24005 Movies API.postman_collection.json" --env-var "base_url=http://localhost:3000"
