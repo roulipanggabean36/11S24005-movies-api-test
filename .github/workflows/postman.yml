@@ -1,0 +1,24 @@
+name: Automated API tests using Postman CLI
+
+on: push
+
+jobs:
+  automated-api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Start mock server
+        run: |
+          node server.js &
+          sleep 3
+      - name: Install Postman CLI
+        run: |
+          curl -o- "https://dl-cli.pstn.io/install/linux64.sh" | sh
+      - name: Login to Postman CLI
+        run: postman login --with-api-key ${{ secrets.POSTMAN_API_KEY }}
+      - name: Run API tests
+        run: |
+          postman collection run "60670404-cf80b24e-7ea8-4ad3-8391-533fad18d7df"
