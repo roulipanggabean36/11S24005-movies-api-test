@@ -1,0 +1,310 @@
+{
+  "info": {
+    "_postman_id": "cf80b24e-7ea8-4ad3-8391-533fad18d7df",
+    "name": "11S24005 Movies API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60670404",
+    "_collection_link": "https://go.postman.co/collection/60670404-cf80b24e-7ea8-4ad3-8391-533fad18d7df?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Create Movie",
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response berisi title, director, genre, releaseYear, rating\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    console.log(jsonData);",
+              "    pm.expect(jsonData).to.have.property(\"title\");",
+              "    pm.expect(jsonData).to.have.property(\"director\");",
+              "    pm.expect(jsonData).to.have.property(\"genre\");",
+              "    pm.expect(jsonData).to.have.property(\"releaseYear\");",
+              "    pm.expect(jsonData).to.have.property(\"rating\");",
+              "});",
+              "",
+              "pm.test(\"Nilai response sesuai request\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.title).to.eql(\"Inception\");",
+              "    pm.expect(jsonData.director).to.eql(\"Christopher Nolan\");",
+              "    pm.expect(jsonData.genre).to.eql(\"Science Fiction\");",
+              "    pm.expect(jsonData.releaseYear).to.eql(2010);",
+              "    pm.expect(jsonData.rating).to.eql(8.8);",
+              "});",
+              "",
+              "// simpan id film untuk request berikutnya",
+              "const res = pm.response.json();",
+              "if (res.id) {",
+              "    pm.collectionVariables.set(\"movie_id\", res.id);",
+              "}"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Inception\",\n  \"director\": \"Christopher Nolan\",\n  \"genre\": \"Science Fiction\",\n  \"releaseYear\": 2010,\n  \"rating\": 8.8\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/movies",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "movies"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Movies",
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response berbentuk array\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    console.log(jsonData);",
+              "    pm.expect(jsonData).to.be.an(\"array\");",
+              "});"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/movies",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "movies"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Movie by ID",
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let jsonData;",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Check Key existence\", function () {",
+              "    jsonData = pm.response.json();",
+              "    console.log(jsonData);",
+              "    pm.expect(jsonData).to.have.property(\"title\");",
+              "    pm.expect(jsonData).to.have.property(\"director\");",
+              "    pm.expect(jsonData).to.have.property(\"genre\");",
+              "    pm.expect(jsonData).to.have.property(\"releaseYear\");",
+              "    pm.expect(jsonData).to.have.property(\"rating\");",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "});",
+              "",
+              "pm.test(\"Check data film sesuai id\", function () {",
+              "    console.log(pm.collectionVariables.get(\"movie_id\"));",
+              "    pm.expect(jsonData.id).to.eql(pm.collectionVariables.get(\"movie_id\"));",
+              "    pm.expect(jsonData.title).to.eql(\"Inception\");",
+              "    pm.expect(jsonData.director).to.eql(\"Christopher Nolan\");",
+              "});",
+              "",
+              "// ---------- Pengujian Tambahan: Validasi JSON Schema ----------",
+              "pm.test(\"Validate JSON schema\", function () {",
+              "    const schema = {",
+              "        \"type\": \"object\",",
+              "        \"properties\": {",
+              "            \"title\":       { \"type\": \"string\" },",
+              "            \"director\":    { \"type\": \"string\" },",
+              "            \"genre\":       { \"type\": \"string\" },",
+              "            \"releaseYear\": { \"type\": \"number\" },",
+              "            \"rating\":      { \"type\": \"number\" },",
+              "            \"id\":          { \"type\": \"string\" }",
+              "        },",
+              "        \"required\": [\"title\", \"director\", \"genre\", \"releaseYear\", \"rating\", \"id\"]",
+              "    };",
+              "    pm.response.to.have.jsonSchema(schema);",
+              "});"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/movies/:id",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "movies",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{movie_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Movie by ID",
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response mengandung data yang diperbarui\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    console.log(jsonData);",
+              "    pm.expect(jsonData.title).to.eql(\"Inception II\");",
+              "    pm.expect(jsonData.director).to.eql(\"Christopher Nolan II\");",
+              "    pm.expect(jsonData.genre).to.eql(\"Science Fiction\");",
+              "    pm.expect(jsonData.releaseYear).to.eql(2011);",
+              "    pm.expect(jsonData.rating).to.eql(8.9);",
+              "});"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Inception II\",\n  \"director\": \"Christopher Nolan II\",\n  \"genre\": \"Science Fiction\",\n  \"releaseYear\": 2011,\n  \"rating\": 8.9\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/movies/:id",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "movies",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{movie_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Movie by ID",
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response menandakan penghapusan berhasil\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    console.log(jsonData);",
+              "    const ok = jsonData.success === true || /success/i.test(String(jsonData.message || \"\"));",
+              "    pm.expect(ok).to.be.true;",
+              "});"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/movies/:id",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "movies",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{movie_id}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://ca886c54eabe2dc8aced.free.beeceptor.com"
+    },
+    {
+      "key": "movie_id",
+      "value": ""
+    }
+  ]
+}
